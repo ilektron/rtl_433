@@ -135,10 +135,10 @@ static int neptune_r900_decode_common(r_device *decoder, bitbuffer_t *bitbuffer,
      * 1001 -> 5
     */
     // create a pair of char bit array of '0' and '1' for each base6 byte
-    for (uint8_t k = start_pos+preamble_length; k < start_pos + preamble_length + 168; k=k+8) {
-        uint8_t byte = bitrow_get_byte(bb, k);
+    for (unsigned k = start_pos + preamble_length; k < start_pos + preamble_length + 168; k = k + 8) {
+        uint8_t byte   = bitrow_get_byte(bb, k);
         int highNibble = map16to6[(byte >> 4 & 0xF)];
-        int lowNibble = map16to6[(byte & 0xF)];
+        int lowNibble  = map16to6[(byte & 0xF)];
 
         if (highNibble < 0 || lowNibble < 0)
             return DECODE_ABORT_EARLY;
@@ -215,7 +215,8 @@ static int neptune_r900_decode_common(r_device *decoder, bitbuffer_t *bitbuffer,
 
     /* clang-format off */
     data_t *data = data_make(
-            "model",       "",    DATA_STRING, is_bcd ? "Neptune-R900BCD" : "Neptune-R900",
+            "model",       "",    DATA_COND,   is_bcd,  DATA_STRING, "Neptune-R900BCD",
+            "model",       "",    DATA_COND,   !is_bcd, DATA_STRING, "Neptune-R900",
             "id",          "",    DATA_INT,    meter_id,
             "unkn1",       "",    DATA_INT,    unkn1,
             "metertype",   "",    DATA_INT,    metertype,
